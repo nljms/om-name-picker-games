@@ -2,13 +2,21 @@
 
 A modern, interactive name picker for team standups, classrooms, and giveaways. Three picker modes in one app — pick a name with a 🎩 Magic Hat draw, a 🦆 Duck Race the audience can cheer for, or a ✊ Rock-Paper-Scissors 1v1 where the loser presents.
 
+Built with **Vite + React + TypeScript** and styled with **Tailwind CSS + shadcn/ui**. **pnpm** is the supported package manager.
+
 ## Run it
 
-Open `Name Picker.html` in a browser. There is no build step.
+```
+pnpm install
+pnpm dev
+```
+
+Then open the URL Vite prints (http://localhost:5173 by default).
 
 ```
-python3 -m http.server 8000
-# then visit http://localhost:8000/Name%20Picker.html
+pnpm build       # production bundle to dist/
+pnpm preview     # serve dist/
+pnpm typecheck   # tsc -b --noEmit
 ```
 
 ## Modes

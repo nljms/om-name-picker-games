@@ -1,40 +1,54 @@
 # Contributing
 
-Thanks for your interest in improving Name Picker Games! This is a small, no-build static project — anyone with a browser and a text editor can contribute.
+Thanks for your interest in improving Name Picker Games!
 
 ## Getting started
 
 1. **Fork** the repo and clone your fork.
-2. **Open `Name Picker.html`** in a modern browser. For best results, serve the directory with a tiny HTTP server so the browser can fetch sibling `.jsx`/`.css` files cleanly:
+2. **Install pnpm** if you don't have it: https://pnpm.io/installation
+3. **Install dependencies and start the dev server**:
    ```
-   python3 -m http.server 8000
-   # then visit http://localhost:8000/Name%20Picker.html
+   pnpm install
+   pnpm dev
    ```
-3. **Edit** any `.jsx`, `.css`, or `.html` file and refresh the browser. No build step, no install.
+   Then open the URL Vite prints (http://localhost:5173 by default).
 
 ## Ways to contribute
 
 - **Bug reports** — open an issue with steps to reproduce, the browser you're using, and a screenshot if visual.
-- **New picker modes** — follow the structure of `magic-hat.jsx` / `duck-race.jsx` / `rps.jsx`, add the script tag to `Name Picker.html`, and wire it into the mode switcher in `app.jsx`.
-- **New presets** — add an entry to `PRESETS` in `picker-shared.jsx`. Keep names generic or fictional — don't commit real people's names into a default preset.
-- **Themes** — add a palette to `PALETTES` in `app.jsx`. Five tokens: `accent`, `hover`, `bright`, `soft`, `tint`.
+- **New picker modes** — add a new file under `src/pickers/`, then wire it into the `<Tabs>` switcher in `src/App.tsx`. Follow the structure of `MagicHat.tsx` / `DuckRace.tsx` / `RockPaperScissors.tsx`.
+- **New presets** — add an entry to `PRESETS` in `src/lib/presets.ts`. Keep names generic or fictional — don't commit real people's names into a default preset.
+- **Themes** — add a palette to `PALETTES` in `src/lib/presets.ts`. Five tokens: `accent`, `hover`, `bright`, `soft`, `tint`.
 - **Polish** — animations, accessibility, sound design, keyboard shortcuts. The bar is "would a real audience enjoy this?"
 
 ## Code style
 
-- Match the existing style in surrounding code.
-- No new dependencies unless absolutely necessary — keep the no-build, CDN-only setup.
+- **Use shadcn/ui** for any new UI control. Primitives live in `src/components/ui/` — if you need one that isn't there, copy the canonical file from https://ui.shadcn.com/docs/components.
+- **Tailwind utility classes** for styling, not plain CSS. Game-specific keyframes live in `tailwind.config.js`.
+- **TypeScript** is in loose mode — write types where they help, don't over-engineer.
+- **Path alias**: import from `@/*` (= `src/*`), not relative `../../`.
+- Match the existing style in surrounding code. No new runtime dependencies unless absolutely necessary.
 - Don't add real people's names to default presets, screenshots, or commit messages.
-- Keep the three pickers consistent: the side panel, history, tweaks panel, and avatar system are shared.
-- Read `CLAUDE.md` for architecture notes (especially the **pending-removal pattern** — it's easy to break).
+- Read `CLAUDE.md` for architecture notes — especially the **pending-removal pattern** and **RPS loser exclusion**, which are easy to break.
+
+## Before you push
+
+```
+pnpm typecheck
+pnpm build
+```
+
+Both must pass. The build output goes to `dist/`.
 
 ## Pull request checklist
 
-- [ ] I tested the change in at least one modern browser (Chrome, Firefox, or Safari).
+- [ ] `pnpm typecheck` passes.
+- [ ] `pnpm build` succeeds.
+- [ ] I tested the change in at least one modern browser.
 - [ ] Switching between Magic Hat / Duck Race / RPS still works and preserves the name list.
 - [ ] "Remove winner" still removes the loser even when I click *Throw/Draw/Race again* quickly.
 - [ ] No real personal names were added to default presets.
-- [ ] No new build step or runtime dependency.
+- [ ] No new runtime dependencies (or, if needed, a short justification in the PR description).
 
 ## Reporting security issues
 

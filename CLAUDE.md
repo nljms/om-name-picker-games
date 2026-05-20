@@ -2,41 +2,69 @@
 
 A browser-based name picker built for team standups, classrooms, and giveaways. Three picker modes share a common name list, history, and tweaks panel.
 
+## Stack
+
+- **Vite** (TypeScript, React 18)
+- **pnpm** for package management — lock file (`pnpm-lock.yaml`) is committed
+- **Tailwind CSS** with the **shadcn/ui** convention (Radix primitives + `cva` + `cn` helper)
+- **lucide-react** for icons
+- No router, no state library — everything lives in component-local React state hoisted in `App.tsx`
+
 ## How to run
 
-Open `Name Picker.html` directly in a modern browser. There is no build step — React 18, ReactDOM, and Babel Standalone are loaded from a CDN and the `.jsx` files are transpiled in the browser.
-
 ```
-# from the repo root, any of these work
-open "Name Picker.html"            # macOS
-xdg-open "Name Picker.html"        # Linux
-python3 -m http.server 8000        # then visit http://localhost:8000/Name%20Picker.html
+pnpm install
+pnpm dev         # http://localhost:5173
+pnpm build       # tsc -b && vite build → dist/
+pnpm preview     # serve the built bundle
+pnpm typecheck   # tsc -b --noEmit
 ```
-
-A static file server is recommended if your browser blocks `file://` requests for the sibling `.jsx`/`.css` files.
 
 ## File layout
 
-- `Name Picker.html` — entry point. Loads tokens, styles, and all picker scripts in order.
-- `tokens.css` — design tokens (colors, spacing, typography).
-- `pickers.css` — component styles for every picker mode and the side panel.
-- `picker-shared.jsx` — presets, avatar helpers, `useNames` store, `usePhotos`, `Confetti`, and the shared `NamePanel` (left side: name list, add, paste, remove-winner toggle, history).
-- `tweaks-panel.jsx` — floating tweaks panel (palette, preset, suspense, confetti, sound, remove winner) plus `useTweaks` persistence.
-- `magic-hat.jsx` — Magic Hat picker. Tap the hat, wand swoops in, hat shakes, name pops up with sparkles + confetti. Has a "Last one standing" easter egg with gold crown, sun-rays, and a fanfare when the final name is drawn (only when *Remove winner* is on).
-- `duck-race.jsx` — Duck Race picker. Click a lane during the race to cheer that duck and give it a +60% speed boost for 200ms.
-- `rps.jsx` — Rock-Paper-Scissors 1v1 picker. Two random people square off, ties auto-rethrow (and the manual button stays a rematch with the same pair). Audience can vote and cheer with emoji pops. Losers are explicitly excluded from the next round via `recentLosersRef`.
-- `app.jsx` — root component. Owns palette/theme, the shared `useNames` store and `usePhotos`, the mode switcher, and the tweaks panel wiring.
-
-## Architecture notes
-
-- **No bundler.** Scripts are loaded as `<script type="text/babel">` in HTML order. New `.jsx` files must be added to `Name Picker.html` and any symbols they export are top-level globals.
-- **Shared state.** The `useNames` store and `usePhotos` live in `app.jsx` so switching modes preserves the name list, drawn state, and uploaded avatars.
-- **Pending-removal pattern.** Each picker tracks a `pendingRemovalRef` so that clicking "Throw/Draw/Race again" before the 1.4s grace period **flushes** the removal (instant) instead of cancelling it. Don't replace this with a plain `setTimeout` — losers will fail to clear from the list.
-- **Avatars.** Default to Slack-style colored initials hashed per name. Click an avatar to upload a photo, or drag-drop an image onto it. Photos persist in `localStorage` under `name-picker-photos-v1`.
-- **Tweaks defaults** live inside an `/*EDITMODE-BEGIN*/.../*EDITMODE-END*/` block in `app.jsx` — these markers are used by tooling and should be preserved.
+```
+src/
+  main.tsx                       Vite entry — mounts <App /> and imports global CSS
+  App.tsx                        Mode switcher, palette/tweaks, hoisted name + photo store
+  index.css                      Tailwind layers + shadcn CSS variables + brand tokens
+  components/
+    ui/                          shadcn primitives (button, dialog, switch, slider,
+                                  input, textarea, select, tabs, badge, card, label)
+    Avatar.tsx                   Initials/photo circle with click-to-upload
+    Confetti.tsx                 Animated celebration particles
+    NamePanel.tsx                Side panel: name list, paste modal, settings, history
+    StageHeader.tsx              Top-of-stage tag + subtitle + reset button
+    TweaksPanel.tsx              Floating settings panel (palette, preset, suspense, etc.)
+  pickers/
+    MagicHat.tsx                 🎩 Hat + wand + reveal card with "Last one standing" easter egg
+    DuckRace.tsx                 🦆 RAF-driven race; click a lane to cheer + boost
+    RockPaperScissors.tsx        ✊ 1v1 with audience voting and tie rematches
+  hooks/
+    useNames.ts                  Names store: add/addMany/remove/reset/recordPick/remaining
+    usePhotos.ts                 localStorage-backed photo overrides + image cropper
+    useSound.ts                  Web Audio tick/ding/fanfare
+  lib/
+    utils.ts                     cn() helper (clsx + tailwind-merge)
+    presets.ts                   PRESETS, PALETTES, applyPalette()
+    avatar.ts                    hashStr, avatarColor, initialsFor
+```
 
 ## Conventions
 
-- **Default preset names are generic placeholders** (`Alex Morgan`, `Riley Chen`, etc.). Do not commit real people's names into the default presets — users should add their own team via the side panel.
-- Keep the three pickers visually consistent — they all share `pickers.css`, the side panel, history, and the tweaks panel. New picker modes should follow the same pattern.
-- React 18 + classic `React.createElement` JSX. No hooks libraries, no router.
+- **Default preset names are generic placeholders** (`Alex Morgan`, `Riley Chen`, etc.). Don't commit real people's names into default presets.
+- **Use shadcn primitives** for any new UI control. Reach for the Tailwind config / `cva` variants before writing raw CSS.
+- **Animations** for game-specific motion live in `tailwind.config.js` `keyframes` / `animation` — that's where `hat-shake`, `wand-tap`, `duck-bob`, `hand-shake`, `confetti-fall`, etc. are defined.
+- **Brand palette** is a runtime concern: `--brand`, `--brand-hover`, `--brand-bright`, `--brand-soft`, `--brand-tint` are set on `:root` by `applyPalette()` when the palette tweak changes. Tailwind reads them via `var(--brand)` in `bg-[var(--brand)]` etc., so palette switches just work.
+- **Path alias**: `@/*` → `src/*` (configured in `vite.config.ts` + `tsconfig.app.json`).
+
+## Architecture notes
+
+- **Shared state.** `useNames` and `usePhotos` live in `App.tsx` so switching modes preserves the name list, drawn state, and uploaded avatars.
+- **Pending-removal pattern.** Each picker tracks a `pendingRemovalRef` so that clicking "Throw/Draw/Race again" before the 1.4s grace period **flushes** the removal (instant) instead of cancelling it. Don't replace this with a plain `setTimeout` — losers will fail to clear from the list.
+- **RPS loser exclusion.** The RPS picker uses `recentLosersRef` as a belt-and-suspenders filter on top of `store.remaining`, so a loser is locked out of the very next round even before React commits the picked-state update.
+- **Duck race speed.** A `requestAnimationFrame` loop reads `boostsRef.current[name]` each frame; clicking a lane stamps a 200ms boost expiry and the duck gets a +60% multiplier until it passes.
+- **TypeScript** runs in loose mode (`strict: false`). Lean on shadcn's typed primitives; add types when they pay for themselves.
+
+## Adding a shadcn component
+
+If you need a primitive that isn't here yet, copy the canonical file from https://ui.shadcn.com/docs/components into `src/components/ui/`. Don't reach for a separate component library.
