@@ -4,11 +4,14 @@ import { TweaksPanel, type TweaksValues } from '@/components/TweaksPanel';
 import { MagicHatPicker } from '@/pickers/MagicHat';
 import { DuckRacePicker } from '@/pickers/DuckRace';
 import { RPSPicker } from '@/pickers/RockPaperScissors';
+import { WheelPicker } from '@/pickers/Wheel';
+import { PlinkoPicker } from '@/pickers/Plinko';
+import { CrystalBallPicker } from '@/pickers/CrystalBall';
 import { PALETTES, PRESETS, applyPalette, type PaletteName } from '@/lib/presets';
 import { useNames } from '@/hooks/useNames';
 import { usePhotos } from '@/hooks/usePhotos';
 
-type Mode = 'hat' | 'duck' | 'rps';
+type Mode = 'hat' | 'duck' | 'rps' | 'wheel' | 'plinko' | 'orb';
 
 const DEFAULTS: TweaksValues & { mode: Mode } = {
   mode: 'hat',
@@ -73,13 +76,19 @@ export default function App() {
       {mode === 'hat' && <MagicHatPicker {...pickerProps} />}
       {mode === 'duck' && <DuckRacePicker {...pickerProps} />}
       {mode === 'rps' && <RPSPicker {...pickerProps} />}
+      {mode === 'wheel' && <WheelPicker {...pickerProps} />}
+      {mode === 'plinko' && <PlinkoPicker {...pickerProps} />}
+      {mode === 'orb' && <CrystalBallPicker {...pickerProps} />}
 
       <div className="pointer-events-none fixed top-3 left-1/2 z-40 -translate-x-1/2">
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)} className="pointer-events-auto">
           <TabsList className="bg-background/80 backdrop-blur shadow-md">
-            <TabsTrigger value="hat">🎩 Magic Hat</TabsTrigger>
-            <TabsTrigger value="duck">🦆 Duck Race</TabsTrigger>
-            <TabsTrigger value="rps">✊ Rock Paper Scissors</TabsTrigger>
+            <TabsTrigger value="hat">🎩 Hat</TabsTrigger>
+            <TabsTrigger value="duck">🦆 Race</TabsTrigger>
+            <TabsTrigger value="rps">✊ RPS</TabsTrigger>
+            <TabsTrigger value="wheel">🎡 Wheel</TabsTrigger>
+            <TabsTrigger value="plinko">🎯 Plinko</TabsTrigger>
+            <TabsTrigger value="orb">🔮 Orb</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
